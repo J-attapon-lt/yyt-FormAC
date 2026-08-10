@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAllowedUser() {
+      return request.auth != null
+        && request.auth.token.email == 'attapon.j@ltrthailand.com';
+    }
+    match /handover/{userId}/{fileName} {
+      allow read: if isAllowedUser();
+      allow write: if isAllowedUser()
+        && request.resource.size < 6 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAllowedUser();
+    }
+  }
+}
